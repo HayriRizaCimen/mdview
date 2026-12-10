@@ -6,6 +6,7 @@
 //! - Grants the asset protocol access to each opened file's folder only, so
 //!   relative images load without exposing the whole disk.
 
+mod menu;
 mod paths;
 
 use std::{
@@ -191,7 +192,16 @@ pub fn run() {
             unwatch_file,
             markdown_extensions
         ])
+        .on_menu_event(|app, event| {
+            let _ = app.emit("menu", event.id().0.as_str());
+        })
         .setup(|app| {
+            let menu = menu::build(app.handle())?;
+            #[cfg(target_os = "macos")]
+            app.set_menu(menu)?;
+            #[cfg(not(target_os = "macos"))]
+            drop(menu);
+
             let cwd = std::env::current_dir().unwrap_or_default();
             open_paths(app.handle(), paths::files_from_args(std::env::args(), &cwd));
             Ok(())

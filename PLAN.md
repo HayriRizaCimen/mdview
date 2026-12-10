@@ -10,7 +10,7 @@ Render motorunu **bir kere** yazıp üç yerde kullanıyoruz: masaüstü uygulam
 | 2. Masaüstü (Tauri) | ✅ Tamam: sekmeler, canlı yenileme, arama, dosya ilişkilendirme, CI ile Windows/macOS/Linux build |
 | 3. IDE eklentisi | ✅ Tamam: custom editor, canlı güncelleme, tema takibi, .vsix (CI'da üretiliyor) |
 | 4. Chrome eklentisi | ✅ Tamam: file://, raw GitHub, sıkı CSP'li sayfalar, HTML dışa aktarma, popup ayarları |
-| 5. macOS | ⏳ |
+| 5. macOS | ✅ Kod ve CI hazır (universal .dmg). Gerçek Mac'te henüz denenmedi |
 | 6. Ek özellikler | ⏳ |
 
 ## 0. Kod yazmadan yapılabilecekler
@@ -90,8 +90,12 @@ mdview/
   - Araç çubuğu: içindekiler, ham metin, tema, HTML'e aktar, yazdır/PDF.
   - Gerçek Chromium'da 29 uçtan uca kontrol.
 
-**Faz 5: macOS (1–2 gün, opsiyonel)**
-- Tauri aynı koddan .dmg. Mac ya da GitHub Actions macOS runner gerekir.
+**Faz 5: macOS** ✅
+- Tauri aynı koddan .dmg üretiyor: `desktop.yml` iş akışında `universal-apple-darwin` (Apple Silicon + Intel).
+- `RunEvent::Opened` ile gelen dosyalar, arayüz hazır olana kadar kuyrukta bekliyor (boş pencere sorunu yok).
+- Kendi Mac menüsü: Tauri'nin varsayılan menüsünde Cmd+W pencereyi kapatıyordu. Menü kimlikleri ön yüzdeki eylemlerle aynı tablodan çalışıyor; eşleşme testle kontrol ediliyor.
+- `fileAssociations` için `rank: Default`, minimum macOS 11.
+- Sınırlama: Bu ortamda macOS SDK yok. Mac'e özel kod ilk kez CI'daki macOS derlemesinde derlenecek, gerçek Mac'te denenmedi. Windows hedefi için `cargo check` temiz.
 
 **Faz 6: Ek özellikler**
 - HTML/PDF export, frontmatter tablosu (preview'da örneği var), son açılan dosyalar

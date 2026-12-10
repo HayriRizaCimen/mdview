@@ -19,6 +19,8 @@ export interface Host {
   onOpenFiles(cb: (paths: string[]) => void): void;
   onFileChanged(cb: (change: FileChange) => void): void;
   onDropFiles(cb: (paths: string[]) => void): void;
+  /** Native menu item clicked (macOS menu bar). */
+  onMenu(cb: (id: string) => void): void;
   pickFiles(): Promise<string[]>;
   openExternal(url: string): Promise<void>;
   reveal(path: string): Promise<void>;
@@ -56,6 +58,7 @@ async function createTauriHost(): Promise<Host> {
     unwatch: (path) => invoke('unwatch_file', { path }),
     onOpenFiles: (cb) => void listen<string[]>('open-files', (e) => cb(e.payload)),
     onFileChanged: (cb) => void listen<FileChange>('file-changed', (e) => cb(e.payload)),
+    onMenu: (cb) => void listen<string>('menu', (e) => cb(e.payload)),
     onDropFiles: (cb) =>
       void getCurrentWebview().onDragDropEvent((e) => {
         if (e.payload.type === 'drop') cb(e.payload.paths);
@@ -117,6 +120,7 @@ async function createBrowserHost(): Promise<Host> {
     unwatch: async () => {},
     onOpenFiles: () => {},
     onFileChanged: (cb) => void changeListeners.push(cb),
+    onMenu: () => {},
     onDropFiles(cb) {
       addEventListener('dragover', (e) => e.preventDefault());
       addEventListener('drop', async (e) => {

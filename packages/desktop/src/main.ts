@@ -9,6 +9,7 @@ import { createHost, type Host } from './host.js';
 import { classifyLink } from './links.js';
 import { basename, dirname, fromFileUrl, toFileUrl } from './paths.js';
 import { Recent } from './recent.js';
+import { shortcutAction } from './shortcuts.js';
 import { samePath, Tabs } from './tabs.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -305,24 +306,31 @@ const toggleSidebar = () => {
 $('btn-sidebar').onclick = toggleSidebar;
 if (localStorage.getItem('mdview.sidebar') === 'off') document.body.classList.add('no-sidebar');
 
+/** Actions shared by keyboard shortcuts and the macOS menu (ids match menu.rs). */
+const actions: Record<string, () => void> = {
+  open: () => void pickAndOpen(),
+  'close-tab': () => tabs.current && closeTab(),
+  find: openFind,
+  reload: () => void renderActive({ keepScroll: true }),
+  'toggle-sidebar': toggleSidebar,
+  'toggle-theme': () => void toggleTheme(),
+  'next-tab': () => (rememberScroll(), tabs.cycle(1), void renderActive()),
+  'prev-tab': () => (rememberScroll(), tabs.cycle(-1), void renderActive()),
+};
+host.onMenu((id) => actions[id]?.());
+
 addEventListener('keydown', (e) => {
-  const mod = e.ctrlKey || e.metaKey;
   if (e.key === 'Escape' && !els.findbar.hidden) return closeFind();
-  if (e.key === 'F5') return e.preventDefault(), void renderActive({ keepScroll: true });
-  if (!mod) return;
-  const k = e.key.toLowerCase();
-  const handled = (() => {
-    if (k === 'o') return void pickAndOpen(), true;
-    if (k === 'f') return openFind(), true;
-    if (k === 'w') return tabs.current && closeTab(), true;
-    if (k === 'b') return toggleSidebar(), true;
-    if (k === 'r') return void renderActive({ keepScroll: true }), true;
-    if (k === 'l' && e.shiftKey) return void toggleTheme(), true;
-    if (e.key === 'Tab') return rememberScroll(), tabs.cycle(e.shiftKey ? -1 : 1), void renderActive(), true;
-    if (/^[1-9]$/.test(e.key)) return switchTo(e.key === '9' ? tabs.items.length - 1 : Number(e.key) - 1), true;
-    return false;
-  })();
-  if (handled) e.preventDefault();
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && /^[1-9]$/.test(e.key)) {
+    e.preventDefault();
+    return switchTo(e.key === '9' ? tabs.items.length - 1 : Number(e.key) - 1);
+  }
+  const id = shortcutAction(e);
+  if (id && actions[id]) {
+    e.preventDefault();
+    actions[id]();
+  }
 });
 
 // Drag & drop: highlight while dragging over the window, open on drop.

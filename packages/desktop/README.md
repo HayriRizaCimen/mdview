@@ -28,7 +28,7 @@ Tauri v2 masaüstü uygulaması (Windows 11, macOS, Linux). Render işini `@mdvi
 | Ctrl+B | İçindekiler panelini aç/kapat |
 | Ctrl+Shift+L | Açık/koyu tema |
 
-macOS'ta Ctrl yerine Cmd.
+macOS'ta Ctrl yerine Cmd. Mac'te bu eylemler ayrıca menü çubuğunda da (Dosya / Görünüm) bulunur.
 
 ## Geliştirme
 
@@ -74,3 +74,15 @@ veya **Ayarlar → Uygulamalar → Varsayılan uygulamalar →** `.md` yaz → m
 - Uygulama açılırken gelen dosyalar (argv / macOS olayı) arayüz hazır olana kadar kuyrukta bekler. Sonrasında `open-files` olayıyla gönderilir. Böylece Mac'te "boş pencere" sorunu olmaz.
 - Dosya izleme, dosyanın kendisi yerine klasörü izliyor. Editörler ve agent'lar çoğu zaman "geçici dosyaya yaz + yeniden adlandır" yöntemiyle kaydeder.
 - CSP: script'ler sadece uygulamanın kendisinden yüklenir. Uzak resimlere (`https:`) izin var (README rozetleri için).
+
+## macOS
+
+- **Kurulum dosyası:** GitHub → Actions → **Desktop build** → `mdview-macos-universal` (Apple Silicon ve Intel için tek `.dmg`).
+- **İmzasız uygulama:** İlk açılışta Gatekeeper "geliştirici doğrulanamadı" der. `.app`'e sağ tık → **Aç** → **Aç**. Ya da Terminal'de bir kez:
+  ```bash
+  xattr -cr /Applications/mdview.app
+  ```
+- **Varsayılan uygulama:** Bir `.md` dosyasında **Bilgi Al** (Cmd+I) → **Birlikte aç:** mdview → **Tümünü Değiştir…**
+- **Dosya açma:** Finder'dan çift tıklama macOS'ta argv ile değil, `RunEvent::Opened` olayıyla gelir. Uygulama kapalıyken açılan dosya, arayüz hazır olana kadar kuyrukta bekler, sonra açılır.
+- **Menü:** Tauri'nin varsayılan Mac menüsünde Cmd+W tüm pencereyi kapatıyordu. Bu yüzden uygulamanın kendi menüsü var (`src-tauri/src/menu.rs`). Cmd+W sadece sekmeyi kapatır; pencereyi kapatmak için **Pencere → Kapat**. Menü kimlikleri ile ön yüzdeki eylemlerin eşleştiği bir testle kontrol ediliyor.
+- **Doğrulama durumu:** Bu kod Linux'ta derlenip test edildi, Windows hedefi için `cargo check` temiz. macOS'a özel kısımlar (Opened olayı, menünün etkinleştirilmesi) ilk kez GitHub Actions'taki macOS derlemesinde derlenecek; gerçek bir Mac'te henüz denenmedi.
