@@ -183,6 +183,15 @@ describe('render: URLs', () => {
     expect(html).toContain('src="vscode-resource://ws/a.png"');
     expect(html).toContain('href="b.md"');
   });
+
+  it('falls back to baseUri when resolveUrl returns undefined', async () => {
+    const { html } = await render('![a](img/a.png) [b](b.md#x)', {
+      baseUri: 'file:///C:/notes/doc.md',
+      resolveUrl: (url, kind) => (kind === 'image' ? `asset://${url}` : undefined),
+    });
+    expect(html).toContain('src="asset://img/a.png"');
+    expect(html).toContain('href="file:///C:/notes/b.md#x"');
+  });
 });
 
 describe('frontmatter', () => {

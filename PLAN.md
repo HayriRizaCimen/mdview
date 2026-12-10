@@ -7,7 +7,7 @@ Render motorunu **bir kere** yazıp üç yerde kullanıyoruz: masaüstü uygulam
 | Faz | Durum |
 |---|---|
 | 1. `core` | ✅ Tamam: render, tema CSS, client JS, 45 test, preview sayfası |
-| 2. Masaüstü (Tauri) | ⏳ |
+| 2. Masaüstü (Tauri) | ✅ Tamam: sekmeler, canlı yenileme, arama, dosya ilişkilendirme, CI ile Windows/macOS/Linux build |
 | 3. IDE eklentisi | ⏳ |
 | 4. Chrome eklentisi | ⏳ |
 | 5. macOS | ⏳ |
@@ -57,13 +57,15 @@ mdview/
   - Shiki WASM'sız JS motoruyla çalışıyor (Chrome MV3 CSP uyumu).
   - `resolveUrl` seçeneği eklendi. VS Code'da `asWebviewUri`, Tauri'de `convertFileSrc` buradan bağlanacak.
 
-**Faz 2: Masaüstü uygulaması (3–5 gün)**
+**Faz 2: Masaüstü uygulaması** ✅ (ayrıntılar: `packages/desktop/README.md`)
 - Tauri penceresi: solda TOC, ortada içerik, üstte arama (Ctrl+F). Başlangıç noktası: `packages/core/scripts/preview.ts` düzeni.
 - **Dosya ilişkilendirme:** `tauri.conf.json` → `bundle.fileAssociations` → `.md`, `.markdown`
 - **Tek instance:** `tauri-plugin-single-instance`. İkinci dosya mevcut pencerede yeni sekmede açılır.
 - **Canlı yenileme:** `notify` ile dosya izlenir. `enhance()` tekrar çağrılabilir (idempotent).
 - Göreli resimler: `resolveUrl` + `convertFileSrc` (`asset:` protokolü)
-- Installer: NSIS veya MSI
+- Installer: NSIS ve MSI. `.github/workflows/desktop.yml` ile GitHub Actions üzerinde üretiliyor.
+- Plana eklenenler: son açılanlar, sürükle-bırak, okunan başlığı TOC'ta vurgulama, `.md` linklerini yeni sekmede açma, `dev:web` (Rust'sız arayüz geliştirme modu).
+- Güvenlik: asset protokolü tüm diske değil, sadece açılan dosyanın klasörüne açılıyor. md içindeki yerel dosya linkleri çalıştırılmıyor, sadece klasörde gösteriliyor.
 
 **Faz 3: IDE eklentisi (2–3 gün)**
 - `package.json` → `customEditors`, `*.md`, `"priority": "default"`

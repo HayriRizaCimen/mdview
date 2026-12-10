@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@mdview/core": ["../core/src/index.ts"],
+      "@mdview/core/client": ["../core/src/client.ts"]
+    }
+  },
+  "include": ["src", "test", "vite.config.ts", "../core/src/modules.d.ts"]
+}

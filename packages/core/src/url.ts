@@ -12,7 +12,9 @@ export function createUrlRewriter(opts: RenderOptions) {
   if (!baseUri && !resolveUrl) return undefined;
   return (url: string, kind: 'image' | 'link'): string => {
     if (!isRelative(url)) return url;
-    if (resolveUrl) return resolveUrl(url, kind) ?? url;
+    const custom = resolveUrl?.(url, kind);
+    if (custom !== undefined) return custom;
+    if (!baseUri) return url;
     try {
       return new URL(url, baseUri).href;
     } catch {

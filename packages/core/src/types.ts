@@ -17,10 +17,11 @@ export interface RenderOptions {
    */
   baseUri?: string;
   /**
-   * Custom resolver for relative resources. Takes precedence over `baseUri`.
+   * Custom resolver for relative resources, tried before `baseUri`.
    * Hosts use it to map paths to their own scheme:
    * VS Code → `webview.asWebviewUri`, Tauri → `convertFileSrc`.
-   * Return `undefined` to leave the URL unchanged.
+   * Return `undefined` to fall back to `baseUri` resolution (or keep the URL
+   * unchanged when there is no `baseUri`).
    */
   resolveUrl?: (url: string, kind: 'image' | 'link') => string | undefined;
   /** Syntax highlighting with Shiki (lazy-loaded). Default: true. */

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mdview</title>
+</head>
+<body>
+  <header class="toolbar">
+    <button class="icon-btn" id="btn-sidebar" title="İçindekiler (Ctrl+B)" aria-label="İçindekiler"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg></button>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btn-open" title="Aç (Ctrl+O)" aria-label="Dosya aç"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.75 3.5h4l1.5 1.5h7v7.75h-12.5z"/></svg></button>
+      <button class="icon-btn" id="btn-find" title="Ara (Ctrl+F)" aria-label="Ara"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 2.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 0 1 0-9zM10.3 10.3l3.7 3.7"/></svg></button>
+      <button class="icon-btn" id="btn-theme" title="Tema (Ctrl+Shift+L)" aria-label="Tema değiştir"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path class="fill" d="M8 2.25a5.75 5.75 0 0 1 0 11.5z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="findbar" id="findbar" hidden>
+    <input id="find-input" type="search" placeholder="Belgede ara…" autocomplete="off" spellcheck="false">
+    <span id="find-count" class="find-count"></span>
+    <button class="icon-btn" id="find-prev" title="Önceki (Shift+Enter)" aria-label="Önceki"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+    <button class="icon-btn" id="find-next" title="Sonraki (Enter)" aria-label="Sonraki"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></button>
+    <button class="icon-btn" id="find-close" title="Kapat (Esc)" aria-label="Kapat"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <h2>İçindekiler</h2>
+      <div id="toc"></div>
+    </aside>
+    <main class="scroller" id="scroller">
+      <div class="banner" id="banner" hidden></div>
+      <article class="markdown-body" id="content" hidden></article>
+      <section class="empty" id="empty">
+        <h1>mdview</h1>
+        <p>Bir Markdown dosyası açın ya da pencereye sürükleyip bırakın.</p>
+        <p><button class="primary" id="empty-open">Dosya aç…</button> <kbd>Ctrl</kbd> + <kbd>O</kbd></p>
+        <div id="recent"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

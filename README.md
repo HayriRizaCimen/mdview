@@ -9,7 +9,7 @@ Plan ve fazlar: [PLAN.md](./PLAN.md)
 | Paket | Durum |
 |---|---|
 | [`packages/core`](./packages/core) | ✅ Faz 1: render, tema, client JS, testler |
-| `packages/desktop` | ⏳ Faz 2 (Tauri v2) |
+| [`packages/desktop`](./packages/desktop) | ✅ Faz 2: Tauri v2 uygulaması. Windows installer: Actions → Desktop build |
 | `packages/vscode-ext` | ⏳ Faz 3 |
 | `packages/chrome-ext` | ⏳ Faz 4 |
 
@@ -21,6 +21,8 @@ pnpm test        # tüm paketlerin testleri
 pnpm typecheck
 pnpm build
 pnpm preview     # test/fixtures/kitchen-sink.md → packages/core/preview/index.html
+pnpm dev:web     # masaüstü arayüzü tarayıcıda: http://localhost:1420/?demo
+pnpm dev         # gerçek Tauri penceresi (Rust gerekir)
 ```
 
 `preview/` klasörü ES module kullandığı için `file://` ile değil, bir HTTP sunucusuyla açılmalı:

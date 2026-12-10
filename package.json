@@ -7,7 +7,12 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "preview": "pnpm --filter @mdview/core preview"
+    "preview": "pnpm --filter @mdview/core preview",
+    "dev": "pnpm --filter @mdview/desktop app:dev",
+    "dev:web": "pnpm --filter @mdview/desktop dev",
+    "build:desktop": "pnpm --filter @mdview/desktop app:build"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
