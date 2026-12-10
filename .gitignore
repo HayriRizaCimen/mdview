@@ -1,9 +1,9 @@
-node_modules/
-dist/
-preview/
-coverage/
+**/test/e2e/out/
+**/test/out/
 *.log
 .DS_Store
-test/e2e/out/
-test/out/
+coverage/
+dist/
 mdview-chrome.zip
+node_modules/
+preview/
