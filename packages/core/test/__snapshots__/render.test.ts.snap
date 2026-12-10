@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`render: kitchen sink > matches the HTML snapshot 2`] = `
+[
+  {
+    "level": 1,
+    "slug": "agent-raporu",
+    "title": "Agent Raporu",
+  },
+  {
+    "level": 2,
+    "slug": "güvenlik-notları",
+    "title": "Güvenlik Notları",
+  },
+  {
+    "level": 2,
+    "slug": "tablo",
+    "title": "Tablo",
+  },
+  {
+    "level": 2,
+    "slug": "görevler",
+    "title": "Görevler",
+  },
+  {
+    "level": 2,
+    "slug": "kod",
+    "title": "Kod",
+  },
+  {
+    "level": 2,
+    "slug": "diyagram",
+    "title": "Diyagram",
+  },
+  {
+    "level": 2,
+    "slug": "formül",
+    "title": "Formül",
+  },
+  {
+    "level": 2,
+    "slug": "resim",
+    "title": "Resim",
+  },
+]
+`;

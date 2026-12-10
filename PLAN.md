@@ -1,0 +1,102 @@
+# Markdown Viewer: Plan
+
+Render motorunu **bir kere** yazıp üç yerde kullanıyoruz: masaüstü uygulaması, IDE eklentisi, Chrome eklentisi. Böylece md dosyası her yerde aynı görünür, bakımı tek yerden yapılır.
+
+## Durum
+
+| Faz | Durum |
+|---|---|
+| 1. `core` | ✅ Tamam: render, tema CSS, client JS, 45 test, preview sayfası |
+| 2. Masaüstü (Tauri) | ⏳ |
+| 3. IDE eklentisi | ⏳ |
+| 4. Chrome eklentisi | ⏳ |
+| 5. macOS | ⏳ |
+| 6. Ek özellikler | ⏳ |
+
+## 0. Kod yazmadan yapılabilecekler
+
+- **AGV / VS Code'da tıklayınca önizleme açılsın:** `settings.json` dosyasına ekle:
+  ```json
+  "workbench.editorAssociations": { "*.md": "vscode.markdown.preview.editor" }
+  ```
+  Kaynağa geçmek için sağ tık → "Reopen Editor With…" → Text Editor.
+- **Chrome:** Hazır "Markdown Viewer" eklentisi + "Allow access to file URLs".
+
+## 1. Mimari: monorepo, 4 paket
+
+```
+mdview/
+├─ packages/
+│  ├─ core/          # md → HTML render + tema + JS (ortak)
+│  ├─ desktop/       # Tauri app (Win11 + macOS)
+│  ├─ vscode-ext/    # AGV/VS Code custom editor
+│  └─ chrome-ext/    # Manifest V3 eklenti
+├─ pnpm-workspace.yaml
+└─ PLAN.md
+```
+
+| Katman | Teknoloji | Neden |
+|---|---|---|
+| Render | **markdown-it** + eklentiler (GFM tablo, task list, footnote, GitHub alert `> [!NOTE]`) | Hızlı, eklentisi bol |
+| Kod renklendirme | **Shiki** | VS Code ile aynı temalar |
+| Diyagram / formül | **Mermaid** + **KaTeX** (lazy-load) | Sadece sayfada varsa yüklenir |
+| Güvenlik | **DOMPurify** + sıkı CSP | md içindeki HTML/script'ler zararsız hale gelir |
+| Masaüstü | **Tauri v2** | 5–10 MB, hızlı açılış; WebView2 / WKWebView |
+| IDE | VS Code Extension API, **CustomTextEditorProvider** | AGV VS Code tabanlı |
+| Tarayıcı | Chrome **Manifest V3** content script | |
+
+## 2. Aşamalar
+
+**Faz 1: `core`** ✅
+- `render(mdText, { baseUri, resolveUrl }) → Promise<{ html, toc, frontmatter, hasMermaid, hasMath }>`
+- Ortak CSS: GitHub benzeri, açık/koyu tema, sistem temasını takip eder (`data-theme` ile zorlanabilir)
+- Ortak JS (`@mdview/core/client`): `buildToc`, `enhance` (kopyala butonu + lazy Mermaid), `setTheme`, `rerenderMermaid`
+- Vitest: snapshot + tablo, alert, mermaid, frontmatter, KaTeX, URL çözümleme, 10 XSS vakası
+- Plandan farklar:
+  - `render` async. Shiki/KaTeX ilk ihtiyaçta yükleniyor, render senkron olamıyordu.
+  - Shiki WASM'sız JS motoruyla çalışıyor (Chrome MV3 CSP uyumu).
+  - `resolveUrl` seçeneği eklendi. VS Code'da `asWebviewUri`, Tauri'de `convertFileSrc` buradan bağlanacak.
+
+**Faz 2: Masaüstü uygulaması (3–5 gün)**
+- Tauri penceresi: solda TOC, ortada içerik, üstte arama (Ctrl+F). Başlangıç noktası: `packages/core/scripts/preview.ts` düzeni.
+- **Dosya ilişkilendirme:** `tauri.conf.json` → `bundle.fileAssociations` → `.md`, `.markdown`
+- **Tek instance:** `tauri-plugin-single-instance`. İkinci dosya mevcut pencerede yeni sekmede açılır.
+- **Canlı yenileme:** `notify` ile dosya izlenir. `enhance()` tekrar çağrılabilir (idempotent).
+- Göreli resimler: `resolveUrl` + `convertFileSrc` (`asset:` protokolü)
+- Installer: NSIS veya MSI
+
+**Faz 3: IDE eklentisi (2–3 gün)**
+- `package.json` → `customEditors`, `*.md`, `"priority": "default"`
+- Webview içinde `core`. Resim yolları `resolveUrl` → `webview.asWebviewUri`
+- `onDidChangeTextDocument` ile yeniden render. "Kaynağı aç" butonu.
+- `vsce` ile .vsix. AGV Open VSX kullanıyor: önce elle kurulum, sonra Open VSX.
+
+**Faz 4: Chrome eklentisi (1–2 gün)**
+- Content script: `file:///*.md`, `*.md` raw URL'ler, `raw.githubusercontent.com`
+- Düz metni `core` ile render eder. "Raw göster" toggle'ı.
+- Popup: tema ve genişlik ayarı (`--mdv-width` CSS değişkeni)
+
+**Faz 5: macOS (1–2 gün, opsiyonel)**
+- Tauri aynı koddan .dmg. Mac ya da GitHub Actions macOS runner gerekir.
+
+**Faz 6: Ek özellikler**
+- HTML/PDF export, frontmatter tablosu (preview'da örneği var), son açılan dosyalar
+- Klasör modu: soldaki ağaçta projedeki tüm .md'ler
+
+## 3. Tuzaklar
+
+- **Win11 varsayılan uygulama:** Sessizce varsayılan olunamaz. İlk seferde sağ tık → "Birlikte aç" → "Her zaman".
+- **macOS dosya açma:** Windows'ta yol argv ile, Mac'te `RunEvent::Opened` ile gelir. İkisi de ele alınmalı.
+- **İmzalama:** İmzasız exe → SmartScreen, imzasız app → Gatekeeper uyarısı. Dağıtım için sertifika.
+- **Chrome file:// erişimi:** Kullanıcı elle açmalı; popup'ta belirt.
+- **Performans:** Shiki ve Mermaid lazy-load (core'da yapıldı). Mermaid'i bundler ayrı chunk'a bölmeli (`splitting: true`).
+- **TypeScript 7:** compiler API yok. tsup `dts` yerine `tsc` ile `.d.ts` üretiliyor.
+
+## 4. Agent iş bölümü (Roo Code)
+
+- Her faz ayrı bir Orchestrator görevi.
+- **Architect (Gemini Pro / Claude):** API imzaları, klasör yapısı
+- **Code (Gemini Flash):** Fazları tek tek uygular. Her faz kendi başına test edilebilir.
+- **Review (Claude):** Her faz sonunda diff incelemesi. Özellikle güvenlik (DOMPurify/CSP) ve dosya ilişkilendirme.
+
+**Toplam:** MVP (Faz 1–3) yaklaşık 1–1,5 hafta, Chrome ve Mac dahil yaklaşık 2 hafta.
