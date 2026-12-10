@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "types": ["node", "vscode"],
+    "paths": {
+      "@mdview/core": ["../core/src/index.ts"],
+      "@mdview/core/client": ["../core/src/client.ts"]
+    }
+  },
+  "include": ["src", "test", "../core/src/modules.d.ts"]
+}

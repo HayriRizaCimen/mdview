@@ -8,7 +8,7 @@ Render motorunu **bir kere** yazıp üç yerde kullanıyoruz: masaüstü uygulam
 |---|---|
 | 1. `core` | ✅ Tamam: render, tema CSS, client JS, 45 test, preview sayfası |
 | 2. Masaüstü (Tauri) | ✅ Tamam: sekmeler, canlı yenileme, arama, dosya ilişkilendirme, CI ile Windows/macOS/Linux build |
-| 3. IDE eklentisi | ⏳ |
+| 3. IDE eklentisi | ✅ Tamam: custom editor, canlı güncelleme, tema takibi, .vsix (CI'da üretiliyor) |
 | 4. Chrome eklentisi | ⏳ |
 | 5. macOS | ⏳ |
 | 6. Ek özellikler | ⏳ |
@@ -67,11 +67,17 @@ mdview/
 - Plana eklenenler: son açılanlar, sürükle-bırak, okunan başlığı TOC'ta vurgulama, `.md` linklerini yeni sekmede açma, `dev:web` (Rust'sız arayüz geliştirme modu).
 - Güvenlik: asset protokolü tüm diske değil, sadece açılan dosyanın klasörüne açılıyor. md içindeki yerel dosya linkleri çalıştırılmıyor, sadece klasörde gösteriliyor.
 
-**Faz 3: IDE eklentisi (2–3 gün)**
+**Faz 3: IDE eklentisi** ✅ (ayrıntılar: `packages/vscode-ext/README.md`)
 - `package.json` → `customEditors`, `*.md`, `"priority": "default"`
 - Webview içinde `core`. Resim yolları `resolveUrl` → `webview.asWebviewUri`
 - `onDidChangeTextDocument` ile yeniden render. "Kaynağı aç" butonu.
 - `vsce` ile .vsix. AGV Open VSX kullanıyor: önce elle kurulum, sonra Open VSX.
+- Uygulama notları:
+  - Render webview'da yapılıyor. Eklenti tarafı sadece metni gönderiyor ve linkleri yönetiyor (5 KB), bu yüzden eklentinin açılışı anlık.
+  - Resimler `asWebviewUri(document.uri)` tabanına, linkler belgenin kendi URI'sine göre çözülüyor. Uzak çalışma alanlarında (SSH/WSL) da çalışır.
+  - Linkler: `.md` → mdview'da açılır ve bölüme kayar. Diğer dosyalar normal editörde açılır. `command:` / `vscode:` linkleri yok sayılır.
+  - Tema: VS Code temasını takip eder (arka plan ve yazı rengi editörden gelir) ya da `mdview.theme` ile sabitlenir.
+  - Gerçek VS Code içinde otomatik test yapılamadı (VS Code indirme sunucusu bu ortamda kapalı). Eklenti tarafı sahte `vscode` modülüyle, webview Chromium'da gerçek CSP ile test edildi.
 
 **Faz 4: Chrome eklentisi (1–2 gün)**
 - Content script: `file:///*.md`, `*.md` raw URL'ler, `raw.githubusercontent.com`

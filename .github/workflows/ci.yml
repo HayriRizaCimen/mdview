@@ -19,6 +19,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter @mdview/core build
+      - name: Package the VS Code / AGV extension
+        run: pnpm --filter mdview-vscode package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mdview-vsix
+          path: packages/vscode-ext/dist/mdview.vsix
+          if-no-files-found: error
 
   rust:
     runs-on: ubuntu-22.04

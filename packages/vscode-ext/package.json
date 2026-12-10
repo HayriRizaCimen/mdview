@@ -1,0 +1,163 @@
+{
+  "name": "mdview-vscode",
+  "displayName": "mdview: Markdown Viewer",
+  "description": "Markdown dosyalarını tıklayınca doğrudan okunabilir görünümde açar. Masaüstü uygulaması ve Chrome eklentisiyle aynı görünüm.",
+  "version": "0.1.0",
+  "publisher": "hayririzacimen",
+  "license": "MIT",
+  "private": true,
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HayriRizaCimen/mdview"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "viewer",
+    "mermaid",
+    "katex"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "mdview.preview",
+        "displayName": "mdview Önizleme",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.mdown"
+          },
+          {
+            "filenamePattern": "*.mkd"
+          },
+          {
+            "filenamePattern": "*.mkdn"
+          },
+          {
+            "filenamePattern": "*.mdx"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mdview.openSource",
+        "title": "Kaynağı aç",
+        "category": "mdview",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "mdview.openPreview",
+        "title": "mdview ile aç",
+        "category": "mdview",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "mdview.openSourceToSide",
+        "title": "Kaynağı yana aç",
+        "category": "mdview",
+        "icon": "$(split-horizontal)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdview.openSource",
+          "when": "activeCustomEditorId == mdview.preview",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mdview.openSourceToSide",
+          "when": "activeCustomEditorId == mdview.preview",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mdview.openPreview",
+          "when": "editorLangId == markdown && !activeCustomEditorId",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mdview.openSource",
+          "when": "activeCustomEditorId == mdview.preview"
+        },
+        {
+          "command": "mdview.openSourceToSide",
+          "when": "activeCustomEditorId == mdview.preview"
+        },
+        {
+          "command": "mdview.openPreview",
+          "when": "editorLangId == markdown"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "mdview",
+      "properties": {
+        "mdview.theme": {
+          "type": "string",
+          "enum": [
+            "vscode",
+            "light",
+            "dark"
+          ],
+          "enumDescriptions": [
+            "Editör temasını takip et",
+            "Her zaman açık",
+            "Her zaman koyu"
+          ],
+          "default": "vscode",
+          "description": "Önizleme teması."
+        },
+        "mdview.maxWidth": {
+          "type": "number",
+          "default": 920,
+          "minimum": 400,
+          "description": "İçeriğin en fazla genişliği (piksel)."
+        },
+        "mdview.showToc": {
+          "type": "boolean",
+          "default": true,
+          "description": "Geniş pencerede solda içindekiler listesini göster."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "package": "node build.mjs --production && vsce package --no-dependencies --allow-missing-repository -o dist/mdview.vsix",
+    "test:e2e": "node build.mjs && tsx test/e2e/harness.ts && node test/e2e/webview.e2e.cjs"
+  },
+  "devDependencies": {
+    "@mdview/core": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.1.0",
+    "katex": "^0.19.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

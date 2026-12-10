@@ -4,3 +4,4 @@ preview/
 coverage/
 *.log
 .DS_Store
+test/e2e/out/

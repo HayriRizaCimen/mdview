@@ -1,0 +1,26 @@
+/* VS Code webview chrome around the shared .markdown-body theme. */
+html, body { margin: 0; padding: 0; }
+body { background: var(--mdv-bg); color: var(--mdv-fg); }
+
+/* "Follow VS Code" mode: use the editor's own background/foreground so the
+   preview blends in with any color theme; everything else stays mdview. */
+body.follow-vscode {
+  --mdv-bg: var(--vscode-editor-background);
+  --mdv-fg: var(--vscode-editor-foreground);
+  --mdv-link: var(--vscode-textLink-foreground);
+}
+body.follow-vscode .markdown-body { background: transparent; }
+
+.layout { display: flex; align-items: flex-start; }
+main { flex: 1; min-width: 0; }
+.sidebar {
+  position: sticky; top: 0; flex: none; width: 240px; max-height: 100vh; overflow: auto;
+  padding: 24px 8px; box-sizing: border-box; border-right: 1px solid var(--mdv-border);
+}
+.sidebar[hidden] { display: none; }
+.sidebar-title {
+  margin: 0 8px 8px; font: 600 11px var(--mdv-font); letter-spacing: .05em;
+  text-transform: uppercase; color: var(--mdv-muted);
+}
+@media (max-width: 1100px) { .sidebar { display: none; } }
+.loading { color: var(--mdv-muted); }
