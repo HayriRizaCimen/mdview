@@ -11,17 +11,19 @@ mod paths;
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{mpsc, Mutex},
     time::Duration,
 };
 
-use notify_debouncer_mini::{
-    new_debouncer,
-    notify::{RecommendedWatcher, RecursiveMode},
-    DebounceEventResult, Debouncer,
+use notify::{
+    self,
+    event::{EventKind, ModifyKind},
+    RecommendedWatcher, RecursiveMode, Watcher,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
+
+const DEBOUNCE: Duration = Duration::from_millis(120);
 
 /// Files larger than this are refused (a viewer, not an editor).
 const MAX_FILE_BYTES: u64 = 20 * 1024 * 1024;
@@ -34,7 +36,7 @@ struct OpenQueue {
 }
 
 #[derive(Default)]
-struct Watchers(Mutex<HashMap<PathBuf, Debouncer<RecommendedWatcher>>>);
+struct Watchers(Mutex<HashMap<PathBuf, RecommendedWatcher>>);
 
 #[derive(Clone, Serialize)]
 struct FileChanged {
@@ -119,23 +121,45 @@ fn watch_file(app: AppHandle, watchers: State<'_, Watchers>, path: String) -> Re
     }
     let dir = file.parent().ok_or("no parent directory")?.to_path_buf();
     let target = file.clone();
+    let (tx, rx) = mpsc::channel::<()>();
+
+    let mut watcher = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
+        if let Ok(event) = res {
+            if is_content_change(&event.kind) && event.paths.iter().any(|p| p == &target) {
+                let _ = tx.send(());
+            }
+        }
+    })
+    .map_err(|e| e.to_string())?;
+    watcher.watch(&dir, RecursiveMode::NonRecursive).map_err(|e| e.to_string())?;
+
+    // Debounce: an editor save is often several events (truncate, write, rename).
+    // The thread ends when the watcher (and with it `tx`) is dropped by unwatch_file.
     let handle = app.clone();
-    let mut debouncer = new_debouncer(Duration::from_millis(120), move |res: DebounceEventResult| {
-        let Ok(events) = res else { return };
-        if events.iter().any(|e| e.path == target) {
+    let target = file.clone();
+    std::thread::spawn(move || {
+        while rx.recv().is_ok() {
+            while rx.recv_timeout(DEBOUNCE).is_ok() {}
             let _ = handle.emit(
                 "file-changed",
                 FileChanged { path: path_string(&target), removed: !target.exists() },
             );
         }
-    })
-    .map_err(|e| e.to_string())?;
-    debouncer
-        .watcher()
-        .watch(&dir, RecursiveMode::NonRecursive)
-        .map_err(|e| e.to_string())?;
-    map.insert(file, debouncer);
+    });
+    map.insert(file, watcher);
     Ok(())
+}
+
+/// Only real content changes count. Reading the file ourselves produces
+/// access events (inotify IN_OPEN / IN_CLOSE_NOWRITE) which must not trigger
+/// a reload, or rendering would loop forever.
+fn is_content_change(kind: &EventKind) -> bool {
+    match kind {
+        EventKind::Create(_) | EventKind::Remove(_) => true,
+        EventKind::Modify(ModifyKind::Metadata(_)) => false,
+        EventKind::Modify(_) => true,
+        EventKind::Access(_) | EventKind::Any | EventKind::Other => false,
+    }
 }
 
 #[tauri::command]
@@ -187,4 +211,20 @@ pub fn run() {
             open_paths(_app, files);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use notify::event::{AccessKind, AccessMode, CreateKind, DataChange, MetadataKind, RenameMode};
+
+    #[test]
+    fn only_content_changes_trigger_reload() {
+        assert!(is_content_change(&EventKind::Modify(ModifyKind::Data(DataChange::Any))));
+        assert!(is_content_change(&EventKind::Modify(ModifyKind::Name(RenameMode::To))));
+        assert!(is_content_change(&EventKind::Create(CreateKind::File)));
+        assert!(!is_content_change(&EventKind::Access(AccessKind::Close(AccessMode::Read))));
+        assert!(!is_content_change(&EventKind::Access(AccessKind::Open(AccessMode::Any))));
+        assert!(!is_content_change(&EventKind::Modify(ModifyKind::Metadata(MetadataKind::AccessTime))));
+    }
 }

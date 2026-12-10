@@ -4,13 +4,6 @@ use std::path::{Path, PathBuf};
 
 pub const MARKDOWN_EXTENSIONS: &[&str] = &["md", "markdown", "mdown", "mkd", "mkdn", "mdx"];
 
-pub fn is_markdown(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .map(|e| MARKDOWN_EXTENSIONS.iter().any(|m| m.eq_ignore_ascii_case(e)))
-        .unwrap_or(false)
-}
-
 /// Files to open from an argv list (argv[0] is the executable and is skipped).
 /// Relative paths are resolved against `cwd`; flags and missing files are ignored.
 /// Used both at startup and for argv forwarded by the single-instance plugin.
@@ -84,14 +77,6 @@ pub fn strip_unc(p: PathBuf) -> PathBuf {
 mod tests {
     use super::*;
     use std::fs;
-
-    #[test]
-    fn recognises_markdown_extensions() {
-        assert!(is_markdown(Path::new("a/README.md")));
-        assert!(is_markdown(Path::new("NOTES.MarkDown")));
-        assert!(!is_markdown(Path::new("a.txt")));
-        assert!(!is_markdown(Path::new("md")));
-    }
 
     #[test]
     fn picks_existing_files_and_skips_flags() {
