@@ -26,6 +26,13 @@ jobs:
           name: mdview-vsix
           path: packages/vscode-ext/dist/mdview.vsix
           if-no-files-found: error
+      - name: Build the Chrome extension
+        run: pnpm --filter @mdview/chrome-ext exec node build.mjs --production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mdview-chrome
+          path: packages/chrome-ext/dist/
+          if-no-files-found: error
 
   rust:
     runs-on: ubuntu-22.04

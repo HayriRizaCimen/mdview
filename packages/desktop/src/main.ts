@@ -1,5 +1,5 @@
 import { render, type RenderResult } from '@mdview/core';
-import { buildToc, currentTheme, enhance, rerenderMermaid, setTheme } from '@mdview/core/client';
+import { buildFrontmatterTable, buildToc, currentTheme, enhance, rerenderMermaid, setTheme } from '@mdview/core/client';
 import '@mdview/core/styles.css';
 import 'katex/dist/katex.min.css';
 import './app.css';
@@ -45,22 +45,6 @@ async function toggleTheme() {
 }
 
 // ---------- rendering ----------
-function frontmatterTable(fm: Record<string, unknown>): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'table-wrapper mdv-frontmatter';
-  const table = document.createElement('table');
-  for (const [k, v] of Object.entries(fm)) {
-    const tr = table.insertRow();
-    const th = document.createElement('th');
-    th.textContent = k;
-    const td = tr.insertCell();
-    td.textContent = Array.isArray(v) ? v.join(', ') : v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === 'object' && v ? JSON.stringify(v) : String(v);
-    tr.prepend(th);
-  }
-  wrap.append(table);
-  return wrap;
-}
-
 async function renderActive({ keepScroll = false } = {}) {
   const tab = tabs.current;
   const seq = ++renderSeq;
@@ -89,7 +73,7 @@ async function renderActive({ keepScroll = false } = {}) {
     finder.clear();
     els.content.innerHTML = result.html;
     if (result.frontmatter && Object.keys(result.frontmatter).length) {
-      els.content.prepend(frontmatterTable(result.frontmatter));
+      els.content.prepend(buildFrontmatterTable(result.frontmatter));
     }
     els.toc.replaceChildren(buildToc(result.toc));
     lastResult = result;

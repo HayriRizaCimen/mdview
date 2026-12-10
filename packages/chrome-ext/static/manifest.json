@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "mdview: Markdown Viewer",
+  "short_name": "mdview",
+  "version": "0.1.0",
+  "description": "Opens .md files (local files, raw GitHub links) as readable pages. Same look as the mdview desktop app and VS Code extension.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "file:///*",
+    "*://raw.githubusercontent.com/*",
+    "*://gist.githubusercontent.com/*",
+    "*://*/*.md",
+    "*://*/*.md?*",
+    "*://*/*.markdown",
+    "*://*/*.markdown?*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "file:///*",
+        "*://raw.githubusercontent.com/*",
+        "*://gist.githubusercontent.com/*",
+        "*://*/*.md",
+        "*://*/*.md?*",
+        "*://*/*.markdown",
+        "*://*/*.markdown?*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "viewer/*",
+        "viewer.html"
+      ],
+      "matches": [
+        "file:///*",
+        "*://raw.githubusercontent.com/*",
+        "*://gist.githubusercontent.com/*",
+        "*://*/*"
+      ]
+    }
+  ]
+}

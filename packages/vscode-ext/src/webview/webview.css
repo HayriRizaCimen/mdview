@@ -14,7 +14,7 @@ body.follow-vscode .markdown-body { background: transparent; }
 .layout { display: flex; align-items: flex-start; }
 main { flex: 1; min-width: 0; }
 .sidebar {
-  position: sticky; top: 0; flex: none; width: 240px; max-height: 100vh; overflow: auto;
+  position: sticky; top: 0; flex: none; width: 240px; height: 100vh; overflow: auto;
   padding: 24px 8px; box-sizing: border-box; border-right: 1px solid var(--mdv-border);
 }
 .sidebar[hidden] { display: none; }

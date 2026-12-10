@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>mdview</h1>
+  <label class="row">Tema
+    <select id="theme">
+      <option value="auto">Sistemi takip et</option>
+      <option value="light">Açık</option>
+      <option value="dark">Koyu</option>
+    </select>
+  </label>
+  <label class="row">Genişlik <span id="width-value"></span>
+    <input id="width" type="range" min="600" max="1600" step="20">
+  </label>
+  <label class="row check"><input id="toc" type="checkbox"> İçindekiler panelini göster</label>
+
+  <section id="file-access" class="notice" hidden>
+    <strong>Yerel dosyalar kapalı.</strong>
+    <p><code>file:///…/README.md</code> gibi dosyaları açmak için eklenti ayarlarında <b>"Dosya URL'lerine erişime izin ver"</b> seçeneğini açın.</p>
+    <button id="open-settings" type="button">Eklenti ayarlarını aç</button>
+  </section>
+  <p class="ok" id="file-ok" hidden>✓ Yerel <code>.md</code> dosyaları açılabilir.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ Render motorunu **bir kere** yazıp üç yerde kullanıyoruz: masaüstü uygulam
 | 1. `core` | ✅ Tamam: render, tema CSS, client JS, 45 test, preview sayfası |
 | 2. Masaüstü (Tauri) | ✅ Tamam: sekmeler, canlı yenileme, arama, dosya ilişkilendirme, CI ile Windows/macOS/Linux build |
 | 3. IDE eklentisi | ✅ Tamam: custom editor, canlı güncelleme, tema takibi, .vsix (CI'da üretiliyor) |
-| 4. Chrome eklentisi | ⏳ |
+| 4. Chrome eklentisi | ✅ Tamam: file://, raw GitHub, sıkı CSP'li sayfalar, HTML dışa aktarma, popup ayarları |
 | 5. macOS | ⏳ |
 | 6. Ek özellikler | ⏳ |
 
@@ -79,10 +79,16 @@ mdview/
   - Tema: VS Code temasını takip eder (arka plan ve yazı rengi editörden gelir) ya da `mdview.theme` ile sabitlenir.
   - Gerçek VS Code içinde otomatik test yapılamadı (VS Code indirme sunucusu bu ortamda kapalı). Eklenti tarafı sahte `vscode` modülüyle, webview Chromium'da gerçek CSP ile test edildi.
 
-**Faz 4: Chrome eklentisi (1–2 gün)**
+**Faz 4: Chrome eklentisi** ✅ (ayrıntılar: `packages/chrome-ext/README.md`)
 - Content script: `file:///*.md`, `*.md` raw URL'ler, `raw.githubusercontent.com`
 - Düz metni `core` ile render eder. "Raw göster" toggle'ı.
 - Popup: tema ve genişlik ayarı (`--mdv-width` CSS değişkeni)
+- Uygulama notları:
+  - Sadece düz metin sayfalara dokunur. GitHub'ın HTML `blob` sayfaları olduğu gibi kalır.
+  - CSS arka plan servisinden `insertCSS` ile enjekte edilir. KaTeX font yolları mutlak `chrome-extension://` adreslerine çevrilir; yoksa enjekte edilen CSS'teki göreli yollar sayfaya göre çözülüp kırılıyordu.
+  - `raw.githubusercontent.com`'un CSP'si (`default-src 'none'; sandbox`) taklit edilerek test edildi: Chrome, içerik betiğinin eklediği öğelere eklentinin CSP'sini uyguladığı için resimler de yükleniyor. Güvenlik ağı: resim engellenirse görünüm eklentinin `viewer.html?url=…` sayfasına taşınır.
+  - Araç çubuğu: içindekiler, ham metin, tema, HTML'e aktar, yazdır/PDF.
+  - Gerçek Chromium'da 29 uçtan uca kontrol.
 
 **Faz 5: macOS (1–2 gün, opsiyonel)**
 - Tauri aynı koddan .dmg. Mac ya da GitHub Actions macOS runner gerekir.

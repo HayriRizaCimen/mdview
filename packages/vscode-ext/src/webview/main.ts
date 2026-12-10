@@ -1,5 +1,5 @@
 import { render } from '@mdview/core';
-import { buildToc, enhance, rerenderMermaid, setTheme } from '@mdview/core/client';
+import { buildFrontmatterTable, buildToc, enhance, rerenderMermaid, setTheme } from '@mdview/core/client';
 import '@mdview/core/styles.css';
 import 'katex/dist/katex.min.css';
 import './webview.css';
@@ -60,6 +60,9 @@ async function update(msg: Extract<HostMessage, { type: 'update' }>) {
 
   const scrollY = firstRender ? ((vscode.getState() as { scrollY?: number } | undefined)?.scrollY ?? 0) : window.scrollY;
   content.innerHTML = result.html;
+  if (result.frontmatter && Object.keys(result.frontmatter).length) {
+    content.prepend(buildFrontmatterTable(result.frontmatter));
+  }
   hasToc = result.toc.length > 1;
   toc.replaceChildren(buildToc(result.toc));
   applyConfig();

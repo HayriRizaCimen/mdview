@@ -1,0 +1,24 @@
+{
+  "name": "@mdview/chrome-ext",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node build.mjs && node test/e2e.cjs",
+    "package": "node build.mjs --production && cd dist && zip -qr ../mdview-chrome.zip ."
+  },
+  "devDependencies": {
+    "@mdview/core": "workspace:*",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.1.0",
+    "katex": "^0.19.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

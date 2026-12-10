@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { buildToc, enhance, setTheme, currentTheme } from '../src/client.js';
+import { buildFrontmatterTable, buildToc, enhance, setTheme, currentTheme } from '../src/client.js';
 import { render } from '../src/index.js';
 
 describe('client: buildToc', () => {
@@ -75,5 +75,15 @@ describe('client: theme', () => {
     setTheme('auto');
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(currentTheme()).toBe('light');
+  });
+});
+
+describe('client: buildFrontmatterTable', () => {
+  it('renders keys and formatted values as text', () => {
+    const el = buildFrontmatterTable({ title: '<b>x</b>', tags: ['a', 'b'], meta: { n: 1 }, date: new Date('2026-12-10T00:00:00Z') });
+    expect(el.querySelectorAll('tr')).toHaveLength(4);
+    expect(el.querySelector('td')!.textContent).toBe('<b>x</b>');
+    expect(el.querySelector('b')).toBeNull();
+    expect([...el.querySelectorAll('td')].map((td) => td.textContent)).toEqual(['<b>x</b>', 'a, b', '{"n":1}', '2026-12-10']);
   });
 });

@@ -66,6 +66,34 @@ export function buildToc(toc: TocEntry[], doc: Document = document): HTMLElement
   return nav;
 }
 
+function formatValue(v: unknown): string {
+  if (Array.isArray(v)) return v.map(formatValue).join(', ');
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (v && typeof v === 'object') return JSON.stringify(v);
+  return String(v ?? '');
+}
+
+/** Renders `RenderResult.frontmatter` as a small key/value table (text only, no HTML). */
+export function buildFrontmatterTable(fm: Record<string, unknown>, doc: Document = document): HTMLElement {
+  const wrap = doc.createElement('div');
+  wrap.className = 'table-wrapper mdv-frontmatter';
+  const table = doc.createElement('table');
+  const tbody = doc.createElement('tbody');
+  for (const [k, v] of Object.entries(fm)) {
+    const tr = doc.createElement('tr');
+    const th = doc.createElement('th');
+    th.scope = 'row';
+    th.textContent = k;
+    const td = doc.createElement('td');
+    td.textContent = formatValue(v);
+    tr.append(th, td);
+    tbody.append(tr);
+  }
+  table.append(tbody);
+  wrap.append(table);
+  return wrap;
+}
+
 function addCopyButtons(root: ParentNode, labels: Required<NonNullable<EnhanceOptions['labels']>>) {
   for (const pre of root.querySelectorAll<HTMLPreElement>('pre:not(.mermaid)')) {
     if (pre.parentElement?.classList.contains('mdv-code')) continue;
@@ -111,6 +139,18 @@ async function renderMermaid(root: ParentNode, load: NonNullable<EnhanceOptions[
     theme: currentTheme(root instanceof Document ? root : (root as Element).ownerDocument) === 'dark' ? 'dark' : 'default',
   });
   await mermaid.run({ nodes });
+}
+
+/**
+ * HTML of a rendered document, ready for `standaloneHtml`: viewer-only UI
+ * (copy buttons, find highlights) is removed; Mermaid SVGs are kept as rendered.
+ */
+export function prepareForExport(root: HTMLElement): string {
+  const clone = root.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('.mdv-copy').forEach((b) => b.remove());
+  clone.querySelectorAll('mark.mdv-find').forEach((m) => m.replaceWith(...m.childNodes));
+  clone.querySelectorAll('pre.mermaid').forEach((p) => p.removeAttribute('data-source'));
+  return clone.innerHTML;
 }
 
 /**

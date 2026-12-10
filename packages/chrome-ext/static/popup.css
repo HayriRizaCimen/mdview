@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; font: 13px -apple-system, "Segoe UI", system-ui, sans-serif; }
+body { width: 280px; margin: 0; padding: 12px 14px; }
+h1 { font-size: 15px; margin: 0 0 12px; }
+.row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.row.check { flex-direction: row; align-items: center; gap: 6px; }
+select, input[type="range"] { width: 100%; }
+.notice { padding: 8px 10px; border-radius: 6px; background: #fff8c5; color: #3b2300; }
+.notice p { margin: 4px 0 8px; }
+.ok { color: #1a7f37; margin: 0; }
+@media (prefers-color-scheme: dark) { .notice { background: #3b2f0b; color: #f0e2b6; } .ok { color: #3fb950; } }

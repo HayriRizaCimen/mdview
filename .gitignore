@@ -5,3 +5,5 @@ coverage/
 *.log
 .DS_Store
 test/e2e/out/
+test/out/
+mdview-chrome.zip

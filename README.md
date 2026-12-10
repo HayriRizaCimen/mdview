@@ -11,7 +11,7 @@ Plan ve fazlar: [PLAN.md](./PLAN.md)
 | [`packages/core`](./packages/core) | ✅ Faz 1: render, tema, client JS, testler |
 | [`packages/desktop`](./packages/desktop) | ✅ Faz 2: Tauri v2 uygulaması. Windows installer: Actions → Desktop build |
 | [`packages/vscode-ext`](./packages/vscode-ext) | ✅ Faz 3: VS Code / AGV eklentisi. `.vsix`: Actions → CI → Artifacts |
-| `packages/chrome-ext` | ⏳ Faz 4 |
+| [`packages/chrome-ext`](./packages/chrome-ext) | ✅ Faz 4: Chrome/Edge eklentisi (MV3). Paket: Actions → CI → Artifacts |
 
 ## Komutlar
 
