@@ -1,5 +1,6 @@
-import { render, type RenderResult } from '@mdview/core';
-import { buildFrontmatterTable, buildToc, currentTheme, enhance, rerenderMermaid, setTheme } from '@mdview/core/client';
+import { render, standaloneHtml, type RenderResult } from '@mdview/core';
+import { buildFrontmatterTable, buildToc, currentTheme, enhance, prepareForExport, rerenderMermaid, setTheme } from '@mdview/core/client';
+import coreCss from '@mdview/core/styles.css?inline';
 import '@mdview/core/styles.css';
 import 'katex/dist/katex.min.css';
 import './app.css';
@@ -11,6 +12,7 @@ import { basename, dirname, fromFileUrl, toFileUrl } from './paths.js';
 import { Recent } from './recent.js';
 import { shortcutAction } from './shortcuts.js';
 import { samePath, Tabs } from './tabs.js';
+import { buildTree, renderTree } from './tree.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -24,6 +26,9 @@ const els = {
   findbar: $('findbar'),
   findInput: $<HTMLInputElement>('find-input'),
   findCount: $('find-count'),
+  filesSection: $('files-section'),
+  folderName: $('folder-name'),
+  tree: $('tree'),
 };
 
 const host: Host = await createHost();
@@ -78,6 +83,7 @@ async function renderActive({ keepScroll = false } = {}) {
     }
     els.toc.replaceChildren(buildToc(result.toc));
     lastResult = result;
+    updateTreeSelection();
     tab.stale = false;
     renderTabs();
 
@@ -306,9 +312,95 @@ const toggleSidebar = () => {
 $('btn-sidebar').onclick = toggleSidebar;
 if (localStorage.getItem('mdview.sidebar') === 'off') document.body.classList.add('no-sidebar');
 
+// ---------- folder mode ----------
+let folder: { root: string; files: string[] } | undefined;
+
+async function openFolder(root: string) {
+  try {
+    const files = await host.listMarkdown(root);
+    folder = { root, files };
+    localStorage.setItem('mdview.folder', root);
+    els.folderName.textContent = buildTree(root, []).name || root;
+    els.folderName.title = `${root} (${files.length} dosya)`;
+    els.filesSection.hidden = false;
+    document.body.classList.add('has-folder');
+    document.body.classList.remove('no-sidebar');
+    drawTree();
+    if (!tabs.current && files.length) {
+      const readme = files.find((f) => /[\\/]readme\.md$/i.test(f) && dirname(f) === root.replace(/[\\/]+$/, ''));
+      await openFiles([readme ?? files[0]!]);
+    }
+  } catch (err) {
+    showBanner(`Klasör açılamadı: ${String(err)}`);
+  }
+}
+
+function closeFolder() {
+  folder = undefined;
+  localStorage.removeItem('mdview.folder');
+  els.filesSection.hidden = true;
+  els.tree.replaceChildren();
+  document.body.classList.remove('has-folder');
+}
+
+function drawTree() {
+  if (!folder) return;
+  els.tree.replaceChildren(renderTree(buildTree(folder.root, folder.files), tabs.current?.path));
+}
+
+function updateTreeSelection() {
+  if (!folder) return;
+  const active = tabs.current?.path;
+  for (const a of els.tree.querySelectorAll<HTMLAnchorElement>('a.file')) {
+    const on = !!active && samePath(a.dataset.path!, active);
+    a.setAttribute('aria-current', String(on));
+    if (on) {
+      for (let d = a.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      a.scrollIntoView({ block: 'nearest' });
+    }
+  }
+}
+
+els.tree.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest<HTMLAnchorElement>('a.file');
+  if (!a) return;
+  e.preventDefault();
+  void openFiles([a.dataset.path!]);
+});
+$('folder-refresh').onclick = () => folder && void openFolder(folder.root);
+$('folder-close').onclick = closeFolder;
+const pickAndOpenFolder = async () => {
+  const dir = await host.pickFolder();
+  if (dir) await openFolder(dir);
+};
+$('empty-open-folder').onclick = pickAndOpenFolder;
+host.onOpenFolder((dir) => void openFolder(dir));
+
+// ---------- export & print ----------
+async function exportHtml() {
+  const tab = tabs.current;
+  if (!tab || !lastResult) return;
+  const title = typeof lastResult.frontmatter?.title === 'string' ? lastResult.frontmatter.title : tab.title.replace(/\.[^.]+$/, '');
+  const html = standaloneHtml({
+    title,
+    body: prepareForExport(els.content),
+    css: coreCss,
+    theme: (localStorage.getItem('mdview.theme') as 'light' | 'dark' | null) ?? 'auto',
+    math: lastResult.hasMath,
+  });
+  try {
+    await host.saveHtml(`${title.replace(/[\\/:*?"<>|]+/g, '_')}.html`, html);
+  } catch (err) {
+    showBanner(`Dışa aktarılamadı: ${String(err)}`);
+  }
+}
+
 /** Actions shared by keyboard shortcuts and the macOS menu (ids match menu.rs). */
 const actions: Record<string, () => void> = {
   open: () => void pickAndOpen(),
+  'open-folder': () => void pickAndOpenFolder(),
+  'export-html': () => void exportHtml(),
+  print: () => void host.print(),
   'close-tab': () => tabs.current && closeTab(),
   find: openFind,
   reload: () => void renderActive({ keepScroll: true }),
@@ -338,10 +430,12 @@ let dragDepth = 0;
 addEventListener('dragenter', () => document.body.classList.toggle('drop-target', ++dragDepth > 0));
 addEventListener('dragleave', () => document.body.classList.toggle('drop-target', --dragDepth > 0));
 addEventListener('drop', () => ((dragDepth = 0), document.body.classList.remove('drop-target')));
-host.onDropFiles((paths) => {
+host.onDropFiles(async (paths) => {
   dragDepth = 0;
   document.body.classList.remove('drop-target');
-  void openFiles(paths);
+  const { files, dirs } = await host.classifyPaths(paths);
+  if (dirs[0]) await openFolder(dirs[0]);
+  await openFiles(files);
 });
 
 // Files from a second launch (single instance) or macOS "Open With".
@@ -349,8 +443,10 @@ host.onOpenFiles((paths) => void openFiles(paths));
 
 // ---------- start ----------
 const initial = await host.takePendingFiles();
+const initialFolder = (await host.takePendingFolder()) ?? localStorage.getItem('mdview.folder') ?? undefined;
+if (initialFolder) await openFolder(initialFolder);
 if (initial.length) await openFiles(initial);
-else showEmpty();
+else if (!tabs.current) showEmpty();
 
 // Test hooks (used by the e2e screenshot script; harmless in production).
 Object.assign(window, { __mdv: { tabs, samePath, ready: true } });

@@ -27,6 +27,26 @@ where
         .collect()
 }
 
+/// Directories in an argv list (folder mode), resolved like `files_from_args`.
+pub fn dirs_from_args<I, S>(args: I, cwd: &Path) -> Vec<PathBuf>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    args.into_iter()
+        .skip(1)
+        .filter_map(|a| {
+            let a = a.as_ref();
+            if a.is_empty() || a.starts_with('-') {
+                return None;
+            }
+            let p = file_url_to_path(a).unwrap_or_else(|| PathBuf::from(a));
+            let p = if p.is_absolute() { p } else { cwd.join(p) };
+            p.is_dir().then(|| p.canonicalize().map(strip_unc).unwrap_or(p))
+        })
+        .collect()
+}
+
 /// `file:///home/a%20b.md` → `/home/a b.md`; `file:///C:/x.md` → `C:/x.md`.
 pub fn file_url_to_path(s: &str) -> Option<PathBuf> {
     let rest = s.strip_prefix("file://")?;
@@ -90,6 +110,17 @@ mod tests {
         let names: Vec<_> = got.iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
         assert_eq!(names, ["a.md", "b c.md"]);
         assert!(got.iter().all(|p| p.is_absolute()));
+    }
+
+    #[test]
+    fn picks_directories_for_folder_mode() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join("notes")).unwrap();
+        fs::write(dir.path().join("a.md"), "#").unwrap();
+        let got = dirs_from_args(["exe", "notes", "a.md", "--x"], dir.path());
+        assert_eq!(got.len(), 1);
+        assert!(got[0].ends_with("notes"));
+        assert!(files_from_args(["exe", "notes"], dir.path()).is_empty());
     }
 
     #[test]

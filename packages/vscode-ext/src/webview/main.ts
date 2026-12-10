@@ -1,5 +1,5 @@
 import { render } from '@mdview/core';
-import { buildFrontmatterTable, buildToc, enhance, rerenderMermaid, setTheme } from '@mdview/core/client';
+import { buildFrontmatterTable, buildToc, enhance, prepareForExport, rerenderMermaid, setTheme } from '@mdview/core/client';
 import '@mdview/core/styles.css';
 import 'katex/dist/katex.min.css';
 import './webview.css';
@@ -22,6 +22,8 @@ let lastVersion = -1;
 let renderSeq = 0;
 let firstRender = true;
 let hasToc = false;
+let lastTitle = 'mdview';
+let lastHasMath = false;
 
 // ---------- theme ----------
 /** VS Code marks the body with vscode-light / vscode-dark / vscode-high-contrast(-light). */
@@ -64,6 +66,11 @@ async function update(msg: Extract<HostMessage, { type: 'update' }>) {
     content.prepend(buildFrontmatterTable(result.frontmatter));
   }
   hasToc = result.toc.length > 1;
+  lastHasMath = result.hasMath;
+  lastTitle =
+    (typeof result.frontmatter?.title === 'string' && result.frontmatter.title) ||
+    result.toc[0]?.title ||
+    decodeURIComponent(msg.documentUri.split('/').pop() ?? 'mdview').replace(/\.[^.]+$/, '');
   toc.replaceChildren(buildToc(result.toc));
   applyConfig();
   lastVersion = msg.version;
@@ -85,6 +92,16 @@ window.addEventListener('message', (e: MessageEvent<HostMessage>) => {
     config = msg.config;
     applyConfig();
   } else if (msg.type === 'scrollTo') scrollToId(msg.id);
+  else if (msg.type === 'requestExport') {
+    vscode.postMessage({
+      type: 'export',
+      title: lastTitle,
+      body: prepareForExport(content),
+      hasMath: lastHasMath,
+      // In "follow VS Code" mode export the effective light/dark choice.
+      theme: (document.documentElement.dataset.theme as 'light' | 'dark' | undefined) ?? 'auto',
+    });
+  }
 });
 
 // ---------- links ----------

@@ -47,7 +47,16 @@ export const onDidChangeTextDocument = new EventEmitter<{ document: { uri: Uri }
 export const onDidChangeConfiguration = new EventEmitter<{ affectsConfiguration(s: string): boolean }>();
 export const settings: Record<string, unknown> = {};
 
+export const files = new Map<string, Uint8Array>();
 export const workspace = {
+  fs: {
+    readFile: vi.fn(async (u: Uri) => {
+      const f = files.get(u.toString());
+      if (!f) throw new Error(`ENOENT ${u}`);
+      return f;
+    }),
+    writeFile: vi.fn(async (u: Uri, data: Uint8Array) => void files.set(u.toString(), data)),
+  },
   workspaceFolders: [{ uri: Uri.file('/ws') }],
   onDidChangeTextDocument: onDidChangeTextDocument.event,
   onDidChangeConfiguration: onDidChangeConfiguration.event,
@@ -56,6 +65,8 @@ export const workspace = {
 
 export const registered: { provider?: unknown } = {};
 export const window = {
+  showSaveDialog: vi.fn(async (_o: { defaultUri: Uri }): Promise<Uri | undefined> => undefined),
+  showInformationMessage: vi.fn(async (..._a: unknown[]): Promise<string | undefined> => undefined),
   activeTextEditor: undefined as undefined | { document: { uri: Uri } },
   registerCustomEditorProvider: vi.fn((_type: string, provider: unknown) => {
     registered.provider = provider;

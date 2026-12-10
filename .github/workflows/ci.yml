@@ -34,6 +34,30 @@ jobs:
           path: packages/chrome-ext/dist/
           if-no-files-found: error
 
+  e2e:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Desktop UI (browser host)
+        run: pnpm --filter @mdview/desktop test:e2e
+      - name: VS Code webview
+        run: pnpm --filter mdview-vscode test:e2e
+      - name: Chrome extension (headed Chromium under Xvfb)
+        run: xvfb-run -a pnpm --filter @mdview/chrome-ext test:e2e
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: packages/*/test/**/out/*.png
+          if-no-files-found: ignore
+
   rust:
     runs-on: ubuntu-22.04
     steps:

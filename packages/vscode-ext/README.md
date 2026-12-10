@@ -18,6 +18,12 @@
 - Kaynaktan önizlemeye: sağ üstteki **mdview ile aç**
 - Ya da sekmede sağ tık → **Reopen Editor With…**
 
+## HTML'e aktarma
+
+Önizleme açıkken sağ üstteki `…` menüsü ya da komut paleti → **mdview: HTML olarak dışa aktar**. Tek dosyalık HTML üretir: CSS gömülü, diyagramlar SVG olarak içinde. Varsayılan konum, md dosyasının yanı.
+
+PDF için: aktarılan HTML'i tarayıcıda açıp yazdır → PDF olarak kaydet. VS Code webview'ları doğrudan yazdırmaya izin vermiyor.
+
 ## Linkler
 
 | Link | Ne olur |

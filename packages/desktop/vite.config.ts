@@ -9,7 +9,7 @@ export default defineConfig({
     alias: [
       { find: /^@mdview\/core$/, replacement: core('index.ts') },
       { find: /^@mdview\/core\/client$/, replacement: core('client.ts') },
-      { find: /^@mdview\/core\/styles\.css$/, replacement: core('styles.css') },
+      { find: /^@mdview\/core\/styles\.css(\?.*)?$/, replacement: `${core('styles.css')}$1` },
     ],
   },
   clearScreen: false,

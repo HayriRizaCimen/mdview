@@ -12,6 +12,9 @@ use tauri::{
 /// (id, label, accelerator) of the custom items, grouped by submenu.
 pub const FILE_ITEMS: &[(&str, &str, &str)] = &[
     ("open", "Aç…", "CmdOrCtrl+O"),
+    ("open-folder", "Klasör aç…", "CmdOrCtrl+Shift+O"),
+    ("export-html", "HTML olarak dışa aktar…", "CmdOrCtrl+Shift+E"),
+    ("print", "Yazdır / PDF…", "CmdOrCtrl+P"),
     ("close-tab", "Sekmeyi kapat", "CmdOrCtrl+W"),
 ];
 pub const VIEW_ITEMS: &[(&str, &str, &str)] = &[

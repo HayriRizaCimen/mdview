@@ -73,6 +73,12 @@
         "title": "Kaynağı yana aç",
         "category": "mdview",
         "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "mdview.exportHtml",
+        "title": "HTML olarak dışa aktar",
+        "category": "mdview",
+        "icon": "$(export)"
       }
     ],
     "menus": {
@@ -91,6 +97,11 @@
           "command": "mdview.openPreview",
           "when": "editorLangId == markdown && !activeCustomEditorId",
           "group": "navigation@1"
+        },
+        {
+          "command": "mdview.exportHtml",
+          "when": "activeCustomEditorId == mdview.preview",
+          "group": "1_mdview@1"
         }
       ],
       "commandPalette": [
@@ -105,6 +116,10 @@
         {
           "command": "mdview.openPreview",
           "when": "editorLangId == markdown"
+        },
+        {
+          "command": "mdview.exportHtml",
+          "when": "activeCustomEditorId == mdview.preview"
         }
       ]
     },

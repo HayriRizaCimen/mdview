@@ -21,6 +21,16 @@ sidebar.append(buildToc(result.toc));
 await enhance(article);                    // kopyala butonları + Mermaid (lazy)
 ```
 
+Dışa aktarma ve frontmatter:
+
+```ts
+import { buildFrontmatterTable, prepareForExport } from '@mdview/core/client';
+import { standaloneHtml } from '@mdview/core/export'; // DOM gerektirmez (VS Code host'unda da çalışır)
+
+if (result.frontmatter) article.prepend(buildFrontmatterTable(result.frontmatter));
+const html = standaloneHtml({ title, body: prepareForExport(article), css, theme: 'auto', math: result.hasMath });
+```
+
 `RenderResult`:
 
 | Alan | Açıklama |
@@ -55,7 +65,7 @@ Ham HTML'e izin veriliyor (`<details>`, `<kbd>` vb.), ama çıktı DOMPurify'dan
 ## Testler
 
 ```bash
-pnpm test         # vitest: 45 test
+pnpm test         # vitest
 pnpm preview      # görsel kontrol için preview/index.html
 ```
 

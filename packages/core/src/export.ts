@@ -10,7 +10,8 @@ export interface ExportOptions {
   css: string;
   /** Force a theme in the exported file; `auto` follows the reader's OS. */
   theme?: 'auto' | 'light' | 'dark';
-  /** Document has math: link KaTeX CSS (fonts) from a CDN. */
+  /** Document has math: link KaTeX CSS (fonts) from a CDN, after `css` so its
+   *  absolute font URLs win over any relative ones bundled into `css`. */
   math?: boolean;
   katexVersion?: string;
 }
@@ -31,11 +32,11 @@ export function standaloneHtml(o: ExportOptions): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="mdview">
 <title>${esc(o.title)}</title>
-${katex}<style>
+<style>
 ${css}
 body { margin: 0; background: var(--mdv-bg); }
 </style>
-</head>
+${katex}</head>
 <body>
 <article class="markdown-body">
 ${o.body}

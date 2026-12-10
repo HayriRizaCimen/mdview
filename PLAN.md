@@ -11,7 +11,7 @@ Render motorunu **bir kere** yazıp üç yerde kullanıyoruz: masaüstü uygulam
 | 3. IDE eklentisi | ✅ Tamam: custom editor, canlı güncelleme, tema takibi, .vsix (CI'da üretiliyor) |
 | 4. Chrome eklentisi | ✅ Tamam: file://, raw GitHub, sıkı CSP'li sayfalar, HTML dışa aktarma, popup ayarları |
 | 5. macOS | ✅ Kod ve CI hazır (universal .dmg). Gerçek Mac'te henüz denenmedi |
-| 6. Ek özellikler | ⏳ |
+| 6. Ek özellikler | ✅ Tamam: HTML'e aktarma (3 yerde), yazdır/PDF, frontmatter tablosu, son açılanlar, klasör modu |
 
 ## 0. Kod yazmadan yapılabilecekler
 
@@ -97,9 +97,19 @@ mdview/
 - `fileAssociations` için `rank: Default`, minimum macOS 11.
 - Sınırlama: Bu ortamda macOS SDK yok. Mac'e özel kod ilk kez CI'daki macOS derlemesinde derlenecek, gerçek Mac'te denenmedi. Windows hedefi için `cargo check` temiz.
 
-**Faz 6: Ek özellikler**
-- HTML/PDF export, frontmatter tablosu (preview'da örneği var), son açılan dosyalar
-- Klasör modu: soldaki ağaçta projedeki tüm .md'ler
+**Faz 6: Ek özellikler** ✅
+
+| Özellik | Masaüstü | VS Code | Chrome |
+|---|---|---|---|
+| HTML'e aktar (tek dosya, SVG diyagramlar) | Ctrl+Shift+E | Komut: mdview: HTML olarak dışa aktar | Araç çubuğu ↓ |
+| Yazdır / PDF | Ctrl+P | Aktarılan HTML üzerinden (webview yazdıramıyor) | Araç çubuğu |
+| Frontmatter tablosu | ✓ | ✓ | ✓ |
+| Son açılanlar | ✓ | VS Code'un kendi listesi | Tarayıcı geçmişi |
+| Klasör modu | Ctrl+Shift+O, sürükle-bırak, `mdview <klasör>` | VS Code gezgini | – |
+
+- Ortak kod `core`'da: `buildFrontmatterTable`, `prepareForExport`, `standaloneHtml` (`@mdview/core/export`, DOM'suz).
+- Klasör modu `node_modules`, `.git`, `target`, `dist` gibi klasörleri atlar, en fazla 5000 dosya listeler. Asset izni klasörün tamamına verilir.
+- Güvenlik: masaüstünde dışa aktarma komutu sadece `.html` / `.htm` dosyalarına yazar (Rust testi var).
 
 ## 3. Tuzaklar
 
@@ -118,3 +128,16 @@ mdview/
 - **Review (Claude):** Her faz sonunda diff incelemesi. Özellikle güvenlik (DOMPurify/CSP) ve dosya ilişkilendirme.
 
 **Toplam:** MVP (Faz 1–3) yaklaşık 1–1,5 hafta, Chrome ve Mac dahil yaklaşık 2 hafta.
+
+## 5. Test durumu
+
+| Paket | Birim | Uçtan uca |
+|---|---|---|
+| core | vitest (render, güvenlik, URL, export, client) | – |
+| desktop | vitest (yollar, linkler, sekmeler, arama, ağaç, kısayollar) + Rust (`cargo test`, clippy) | Arayüz: Chromium'da 26 senaryo. Gerçek Tauri uygulaması: Linux/Xvfb'de elle doğrulandı |
+| vscode-ext | vitest + sahte `vscode` modülü | Webview: Chromium'da gerçek CSP ile 22 senaryo |
+| chrome-ext | vitest | Gerçek Chromium'a yüklenmiş eklentiyle 29 kontrol |
+
+CI (`ci.yml`) bunların hepsini her push'ta çalıştırır ve `.vsix` ile Chrome paketini artifact olarak yükler. `desktop.yml` Windows/macOS/Linux kurulum dosyalarını üretir.
+
+Henüz yapılamayanlar: gerçek VS Code/AGV içinde otomatik test (VS Code indirme sunucusu bu geliştirme ortamında kapalıydı) ve gerçek bir Mac/Windows makinesinde deneme.

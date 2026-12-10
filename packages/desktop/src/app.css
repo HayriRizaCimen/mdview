@@ -102,3 +102,25 @@ body.no-sidebar .sidebar, body.empty-state .sidebar { display: none; }
   display: grid; place-items: center; font-size: 18px; color: var(--mdv-link);
   border: 2px dashed var(--mdv-link); border-radius: 12px; background: color-mix(in srgb, var(--mdv-bg) 85%, transparent);
 }
+
+.secondary { padding: 5px 12px; cursor: pointer; color: var(--mdv-fg); background: var(--mdv-subtle-bg); border: 1px solid var(--mdv-border); border-radius: 6px; }
+.secondary:hover { background: var(--mdv-code-bg); }
+body.empty-state.has-folder .sidebar { display: block; }
+.section-head { display: flex; align-items: center; gap: 2px; margin: 0 0 4px; }
+.section-head h2 { flex: 1; margin: 2px 8px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn.small { min-width: 22px; height: 22px; padding: 0 3px; }
+#files-section { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--mdv-border); max-height: 55vh; overflow: auto; }
+.tree ul { list-style: none; margin: 0; padding-left: 12px; }
+.tree > ul { padding-left: 0; }
+.tree summary { padding: 2px 8px; color: var(--mdv-muted); cursor: pointer; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree summary:hover { background: var(--mdv-code-bg); }
+.tree a.file { display: block; padding: 2px 8px 2px 20px; color: var(--mdv-fg); text-decoration: none; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree a.file:hover { background: var(--mdv-code-bg); }
+.tree a.file[aria-current="true"] { background: var(--mdv-code-bg); color: var(--mdv-link); font-weight: 600; }
+
+@media print {
+  html, body { height: auto; overflow: visible; display: block; background: #fff; }
+  .toolbar, .sidebar, .findbar, .banner, .empty { display: none !important; }
+  .layout, .scroller { display: block; overflow: visible; height: auto; }
+  .markdown-body { max-width: none; padding: 0; }
+}

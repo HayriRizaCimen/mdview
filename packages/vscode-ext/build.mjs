@@ -12,6 +12,7 @@ const coreFromSource = {
       '@mdview/core': coreSrc('index.ts'),
       '@mdview/core/client': coreSrc('client.ts'),
       '@mdview/core/styles.css': coreSrc('styles.css'),
+      '@mdview/core/export': coreSrc('export.ts'),
     };
     build.onResolve({ filter: /^@mdview\/core/ }, (args) => (map[args.path] ? { path: map[args.path] } : undefined));
   },
@@ -33,6 +34,7 @@ const host = await esbuild.context({
   format: 'cjs',
   target: 'node18',
   external: ['vscode'],
+  plugins: [coreFromSource],
 });
 
 const webview = await esbuild.context({

@@ -71,6 +71,12 @@ const srv = http.createServer((q, r) => {
   await pg.waitForTimeout(200);
   await pg.screenshot({ path: `${out}/vscode-light.png` });
 
+  // export: host asks, webview answers with the prepared HTML
+  await pg.evaluate(() => window.__host({ type: 'requestExport' }));
+  const exp = await pg.evaluate(() => window.__sent.at(-1));
+  ok(exp.type === 'export' && exp.title === 'Agent Raporu' && exp.hasMath === true, 'requestExport → export message with title and math flag');
+  ok(exp.body.includes('<svg') && !exp.body.includes('class="mdv-copy"') && exp.body.includes('mdv-frontmatter'), 'exported body: diagram kept, copy buttons removed, frontmatter table');
+
   ok(errs.length === 0, 'no console / CSP errors: ' + JSON.stringify(errs));
   await b.close(); srv.close(); process.exit();
 });

@@ -6,7 +6,8 @@
     "types": ["node", "vscode"],
     "paths": {
       "@mdview/core": ["../core/src/index.ts"],
-      "@mdview/core/client": ["../core/src/client.ts"]
+      "@mdview/core/client": ["../core/src/client.ts"],
+      "@mdview/core/export": ["../core/src/export.ts"]
     }
   },
   "include": ["src", "test", "../core/src/modules.d.ts"]

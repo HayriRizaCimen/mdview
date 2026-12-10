@@ -127,6 +127,37 @@ describe('links', () => {
   });
 });
 
+describe('export', () => {
+  it('asks the active preview for HTML, then saves a standalone file next to the document', async () => {
+    const { provider, send, posted } = await open('/ws/docs/guide.md');
+    send({ type: 'ready' });
+    vscode.files.set('file:///ext/dist/webview/main.css', new TextEncoder().encode('.markdown-body{color:red}'));
+    vscode.window.showSaveDialog.mockImplementationOnce(async (o) => vscode.Uri.parse(`${o.defaultUri}`));
+
+    expect(provider.requestExport()).toBe(true);
+    expect(posted.at(-1)).toEqual({ type: 'requestExport' });
+
+    send({ type: 'export', title: 'Rehber: v2', body: '<h1>Rehber</h1>', hasMath: false, theme: 'dark' });
+    await vi.waitFor(() => expect(vscode.workspace.fs.writeFile).toHaveBeenCalled());
+    const [uri, data] = vscode.workspace.fs.writeFile.mock.calls[0]!;
+    expect(String(uri)).toBe('file:///ws/docs/Rehber_%20v2.html');
+    const html = new TextDecoder().decode(data);
+    expect(html).toContain('<title>Rehber: v2</title>');
+    expect(html).toContain('.markdown-body{color:red}');
+    expect(html).toContain('data-theme="dark"');
+    expect(html).toContain('<h1>Rehber</h1>');
+  });
+
+  it('does nothing when the save dialog is cancelled', async () => {
+    const { send } = await open();
+    send({ type: 'ready' });
+    vscode.workspace.fs.writeFile.mockClear();
+    send({ type: 'export', title: 't', body: '', hasMath: false, theme: 'auto' });
+    await vi.runAllTimersAsync();
+    expect(vscode.workspace.fs.writeFile).not.toHaveBeenCalled();
+  });
+});
+
 describe('commands', () => {
   it('"open source" from the webview opens the default text editor', async () => {
     const { send } = await open('/ws/a.md');
@@ -135,7 +166,7 @@ describe('commands', () => {
     expect([cmd, String(uri), editor]).toEqual(['vscode.openWith', 'file:///ws/a.md', 'default']);
   });
 
-  it('activate registers the custom editor and three commands', () => {
+  it('activate registers the custom editor and its commands', () => {
     vscode.commands.registerCommand.mockClear();
     activate({ extensionUri: vscode.Uri.file('/ext'), subscriptions: [] } as never);
     expect(vscode.window.registerCustomEditorProvider).toHaveBeenCalledWith(
@@ -146,6 +177,7 @@ describe('commands', () => {
     expect(vscode.commands.registerCommand.mock.calls.map((c) => c[0])).toEqual([
       'mdview.openSource',
       'mdview.openSourceToSide',
+      'mdview.exportHtml',
       'mdview.openPreview',
     ]);
   });

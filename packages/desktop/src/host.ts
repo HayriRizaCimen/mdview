@@ -19,6 +19,15 @@ export interface Host {
   onOpenFiles(cb: (paths: string[]) => void): void;
   onFileChanged(cb: (change: FileChange) => void): void;
   onDropFiles(cb: (paths: string[]) => void): void;
+  /** Folder mode. */
+  pickFolder(): Promise<string | undefined>;
+  listMarkdown(dir: string): Promise<string[]>;
+  classifyPaths(paths: string[]): Promise<{ files: string[]; dirs: string[] }>;
+  takePendingFolder(): Promise<string | undefined>;
+  onOpenFolder(cb: (dir: string) => void): void;
+  /** Asks where to save, then writes. Returns false if cancelled. */
+  saveHtml(suggestedName: string, contents: string): Promise<boolean>;
+  print(): Promise<void>;
   /** Native menu item clicked (macOS menu bar). */
   onMenu(cb: (id: string) => void): void;
   pickFiles(): Promise<string[]>;
@@ -71,6 +80,21 @@ async function createTauriHost(): Promise<Host> {
       });
       return picked ?? [];
     },
+    async pickFolder() {
+      const picked = await dialog.open({ directory: true, multiple: false });
+      return typeof picked === 'string' ? picked : undefined;
+    },
+    listMarkdown: (dir) => invoke('list_markdown', { dir }),
+    classifyPaths: (paths) => invoke('classify_paths', { paths }),
+    takePendingFolder: async () => (await invoke<string | null>('take_pending_folder')) ?? undefined,
+    onOpenFolder: (cb) => void listen<string>('open-folder', (e) => cb(e.payload)),
+    async saveHtml(suggestedName, contents) {
+      const path = await dialog.save({ defaultPath: suggestedName, filters: [{ name: 'HTML', extensions: ['html'] }] });
+      if (!path) return false;
+      await invoke('save_html', { path: /\.html?$/i.test(path) ? path : `${path}.html`, contents });
+      return true;
+    },
+    print: () => invoke('print_page'),
     openExternal: (url) => opener.openUrl(url),
     reveal: (path) => opener.revealItemInDir(path),
     assetUrl: (path) => convertFileSrc(path),
@@ -88,6 +112,7 @@ async function createBrowserHost(): Promise<Host> {
     const { default: demo } = await import('../../core/test/fixtures/kitchen-sink.md?raw');
     files.set('/demo/kitchen-sink.md', demo);
     files.set('/demo/second.md', '# İkinci dosya\n\n[Geri dön](./kitchen-sink.md#tablo)\n');
+    files.set('/demo/docs/guide.md', '# Rehber\n\nAlt klasördeki dosya.\n');
     pending.push('/demo/kitchen-sink.md');
   }
 
@@ -128,6 +153,20 @@ async function createBrowserHost(): Promise<Host> {
         if (e.dataTransfer?.files.length) cb(await addFiles(e.dataTransfer.files));
       });
     },
+    pickFolder: async () => (files.size ? '/demo' : undefined),
+    listMarkdown: async (dir) => [...files.keys()].filter((p) => p.startsWith(`${dir}/`)).sort(),
+    classifyPaths: async (paths) => ({ files: paths, dirs: [] }),
+    takePendingFolder: async () => undefined,
+    onOpenFolder: () => {},
+    async saveHtml(suggestedName, contents) {
+      const a = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(new Blob([contents], { type: 'text/html' })),
+        download: suggestedName,
+      });
+      a.click();
+      return true;
+    },
+    print: async () => print(),
     pickFiles: () =>
       new Promise((resolve) => {
         const input = Object.assign(document.createElement('input'), {

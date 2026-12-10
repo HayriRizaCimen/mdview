@@ -19,6 +19,7 @@ describe('export', () => {
     const html = standaloneHtml({ title: 't', body: '', css: 'x</style><script>alert(1)</script>', math: true, katexVersion: '0.16.11' });
     expect(html).toContain('katex@0.16.11/dist/katex.min.css');
     expect(html).not.toContain('</style><script>');
+    expect(html.indexOf('katex.min.css')).toBeGreaterThan(html.indexOf('</style>'));
   });
 
   it('prepareForExport strips viewer-only UI', async () => {

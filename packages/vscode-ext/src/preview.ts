@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { standaloneHtml } from '@mdview/core/export';
 import { buildHtml, createNonce } from './html.js';
 import { classifyLink } from './links.js';
 import type { HostMessage, ViewConfig, WebviewMessage } from './protocol.js';
@@ -49,6 +50,27 @@ export class MdviewEditorProvider implements vscode.CustomTextEditorProvider {
       }),
     );
     return provider;
+  }
+
+  /** Asks the focused preview for its rendered HTML; the reply triggers the save. */
+  requestExport(): boolean {
+    if (!this.active) return false;
+    void this.active.panel.webview.postMessage({ type: 'requestExport' } satisfies HostMessage);
+    return true;
+  }
+
+  private async saveExport(document: vscode.TextDocument, msg: Extract<WebviewMessage, { type: 'export' }>) {
+    const cssUri = vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview', 'main.css');
+    const css = new TextDecoder().decode(await vscode.workspace.fs.readFile(cssUri));
+    const html = standaloneHtml({ title: msg.title, body: msg.body, css, theme: msg.theme, math: msg.hasMath });
+    const target = await vscode.window.showSaveDialog({
+      defaultUri: vscode.Uri.joinPath(document.uri, '..', `${msg.title.replace(/[\\/:*?"<>|]+/g, '_')}.html`),
+      filters: { HTML: ['html'] },
+    });
+    if (!target) return;
+    await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(html));
+    const open = await vscode.window.showInformationMessage(`Dışa aktarıldı: ${target.path.split('/').pop()}`, 'Tarayıcıda aç');
+    if (open) await vscode.env.openExternal(target);
   }
 
   /** The document of the focused preview, for the "open source" commands. */
@@ -119,6 +141,9 @@ export class MdviewEditorProvider implements vscode.CustomTextEditorProvider {
             break;
           case 'openSource':
             void openSource(document.uri);
+            break;
+          case 'export':
+            void this.saveExport(document, msg);
             break;
         }
       }),

@@ -11,7 +11,8 @@
     "tauri": "tauri",
     "app:dev": "tauri dev",
     "app:build": "tauri build",
-    "icons": "tauri icon app-icon.svg"
+    "icons": "tauri icon app-icon.svg",
+    "test:e2e": "vite build && node test/e2e.cjs"
   },
   "dependencies": {
     "@mdview/core": "workspace:*",

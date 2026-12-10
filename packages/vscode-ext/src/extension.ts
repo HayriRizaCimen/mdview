@@ -20,6 +20,9 @@ export function activate(context: vscode.ExtensionContext): void {
       const uri = targetUri(arg);
       return uri && openSource(uri, true);
     }),
+    vscode.commands.registerCommand('mdview.exportHtml', () => {
+      if (!provider.requestExport()) void vscode.window.showInformationMessage('Önce bir mdview önizlemesi açın.');
+    }),
     vscode.commands.registerCommand('mdview.openPreview', (arg?: unknown) => {
       const uri = arg instanceof vscode.Uri ? arg : vscode.window.activeTextEditor?.document.uri;
       return uri && vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE);

@@ -15,11 +15,14 @@ describe('shortcutAction', () => {
     expect(shortcutAction(key('L', { ctrlKey: true, shiftKey: true }))).toBe('toggle-theme');
     expect(shortcutAction(key('Tab', { ctrlKey: true, shiftKey: true }))).toBe('prev-tab');
     expect(shortcutAction(key('F5'))).toBe('reload');
+    expect(shortcutAction(key('O', { ctrlKey: true, shiftKey: true }))).toBe('open-folder');
+    expect(shortcutAction(key('E', { metaKey: true, shiftKey: true }))).toBe('export-html');
+    expect(shortcutAction(key('p', { ctrlKey: true }))).toBe('print');
   });
 
   it('ignores plain keys and unknown combinations', () => {
     expect(shortcutAction(key('o'))).toBeUndefined();
-    expect(shortcutAction(key('o', { ctrlKey: true, shiftKey: true }))).toBeUndefined();
+    expect(shortcutAction(key('f', { ctrlKey: true, shiftKey: true }))).toBeUndefined();
     expect(shortcutAction(key('x', { ctrlKey: true }))).toBeUndefined();
   });
 

@@ -26,8 +26,18 @@
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">
-      <h2>İçindekiler</h2>
-      <div id="toc"></div>
+      <section id="files-section" hidden>
+        <div class="section-head">
+          <h2 id="folder-name" title="">Dosyalar</h2>
+          <button class="icon-btn small" id="folder-refresh" title="Yenile" aria-label="Klasörü yenile"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg></button>
+          <button class="icon-btn small" id="folder-close" title="Klasörü kapat" aria-label="Klasörü kapat"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <nav class="tree" id="tree"></nav>
+      </section>
+      <section id="toc-section">
+        <h2>İçindekiler</h2>
+        <div id="toc"></div>
+      </section>
     </aside>
     <main class="scroller" id="scroller">
       <div class="banner" id="banner" hidden></div>
@@ -36,6 +46,7 @@
         <h1>mdview</h1>
         <p>Bir Markdown dosyası açın ya da pencereye sürükleyip bırakın.</p>
         <p><button class="primary" id="empty-open">Dosya aç…</button> <kbd>Ctrl</kbd> + <kbd>O</kbd></p>
+        <p><button class="secondary" id="empty-open-folder">Klasör aç…</button> <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></p>
         <div id="recent"></div>
       </section>
     </main>

@@ -14,6 +14,9 @@ Tauri v2 masaüstü uygulaması (Windows 11, macOS, Linux). Render işini `@mdvi
 | Arama | Ctrl+F, Türkçe büyük/küçük harf uyumlu (İ/ı) |
 | Linkler | `./diger.md#bolum` → yeni sekme ve bölüme kayar. `http(s)` → varsayılan tarayıcı. Diğer yerel dosyalar (ör. `.exe`) **çalıştırılmaz**, sadece klasörde gösterilir |
 | Göreli resimler | `![](./img/a.png)`, `../assets/b.svg`. Sadece açılan dosyanın klasörüne (ve bir üstüne) erişim izni verilir |
+| Klasör modu | Ctrl+Shift+O, klasörü pencereye sürükleme ya da `mdview C:\notlar`. Soldaki ağaçta tüm `.md` dosyaları listelenir; `node_modules`, `.git`, `target`, `dist` gibi klasörler atlanır. Son açılan klasör hatırlanır |
+| HTML'e aktar | Ctrl+Shift+E. Tek dosya: CSS gömülü, Mermaid diyagramları SVG olarak içinde, çevrimdışı açılır. Sadece `.html` uzantılı dosyaya yazılabilir |
+| Yazdır / PDF | Ctrl+P. Sistem yazdırma penceresi ("PDF olarak kaydet" dahil); araç çubuğu ve kenar çubuğu çıktıda görünmez |
 | Sürükle-bırak, son açılanlar, açık/koyu tema | ✓ |
 
 ## Kısayollar
@@ -21,6 +24,9 @@ Tauri v2 masaüstü uygulaması (Windows 11, macOS, Linux). Render işini `@mdvi
 | Tuş | İş |
 |---|---|
 | Ctrl+O | Dosya aç |
+| Ctrl+Shift+O | Klasör aç |
+| Ctrl+Shift+E | HTML olarak dışa aktar |
+| Ctrl+P | Yazdır / PDF |
 | Ctrl+W / orta tık | Sekmeyi kapat |
 | Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1…9 | Sekmeler arası geçiş |
 | Ctrl+F, Enter / Shift+Enter, Esc | Ara, sonraki / önceki, kapat |
@@ -44,7 +50,8 @@ pnpm build:desktop    # installer üretir
 Testler:
 
 ```bash
-pnpm --filter @mdview/desktop test   # vitest: yollar, linkler, sekmeler, arama
+pnpm --filter @mdview/desktop test       # vitest: yollar, linkler, sekmeler, arama, ağaç, kısayollar
+pnpm --filter @mdview/desktop test:e2e   # arayüzü Chromium'da 26 senaryoyla test eder (Playwright)
 cd packages/desktop/src-tauri && cargo test
 ```
 

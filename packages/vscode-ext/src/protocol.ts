@@ -17,9 +17,11 @@ export type HostMessage =
       version: number;
     }
   | { type: 'config'; config: ViewConfig }
-  | { type: 'scrollTo'; id: string };
+  | { type: 'scrollTo'; id: string }
+  | { type: 'requestExport' };
 
 export type WebviewMessage =
   | { type: 'ready' }
   | { type: 'link'; href: string }
-  | { type: 'openSource' };
+  | { type: 'openSource' }
+  | { type: 'export'; title: string; body: string; hasMath: boolean; theme: 'auto' | 'light' | 'dark' };
